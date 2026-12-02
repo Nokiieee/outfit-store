@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // AI tool files (kept out of git too):
+    ".claude/**",
+    ".impeccable/**",
   ]),
 ]);
 

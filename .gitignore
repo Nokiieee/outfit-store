@@ -39,3 +39,25 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# AI / agent files (kept local). AGENTS.md is the only one committed.
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+LEARNING.md
+.mcp.json
+.agents/
+GEMINI.md
+.gemini/
+.cursor/
+.cursorrules
+.github/copilot-instructions.md
+.codex/
+.windsurf/
+.windsurfrules
+.clinerules
+.aider*
+*impeccable*
+PRODUCT.md
+DESIGN.md
+!AGENTS.md

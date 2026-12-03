@@ -59,6 +59,12 @@ export const products: Product[] = [
   },
 ];
 
+/** Finds a category by its slug, or undefined if there's none (for
+ *  example when someone types /shop/socks). */
+export function findCategory(slug: string): Category | undefined {
+  return categories.find((c) => c.slug === slug);
+}
+
 /** Finds a product by its slug. Throws if it doesn't exist, so a typo
  *  fails the build instead of showing an empty spot. */
 export function getProduct(slug: string): Product {

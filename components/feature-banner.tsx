@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Product } from "@/lib/products";
 
 /**
@@ -20,9 +21,9 @@ export function FeatureBanner({ product }: { product: Product }) {
           <p className="mt-5 max-w-[34ch] leading-7 text-ink-soft">
             Two jokes on file so far, with hoodies and caps on the way.
           </p>
-          <a href="#new-arrivals" className="btn btn-outline mt-8">
+          <Link href="/shop" className="btn btn-outline mt-8">
             Explore the collection
-          </a>
+          </Link>
         </div>
 
         {/* Decorative: this shirt is listed, with its name, above. */}

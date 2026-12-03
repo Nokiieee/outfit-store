@@ -36,10 +36,24 @@ const tagClass: Record<Layout, string> = {
   footer: "bg-white/10 text-white/70",
 };
 
-function isActive(href: string, path: string | null | undefined) {
-  if (path == null) return false;
-  if (href === "/") return path === "/";
-  return path === href || path.startsWith(`${href}/`);
+/**
+ * The link for the page you're on. When several match, the longest wins,
+ * so /shop/t-shirts marks "T-shirts" and not "Shop" as well.
+ */
+function findActiveHref(items: NavItem[], path: string | null | undefined) {
+  if (path == null) return null;
+  let active: string | null = null;
+  for (const { href, soon } of items) {
+    if (soon) continue;
+    const matches =
+      href === "/"
+        ? path === "/"
+        : path === href || path.startsWith(`${href}/`);
+    if (matches && (active === null || href.length > active.length)) {
+      active = href;
+    }
+  }
+  return active;
 }
 
 /**
@@ -52,6 +66,8 @@ export function NavLinks({
   layout,
   onNavigate,
 }: NavLinksProps) {
+  const activeHref = findActiveHref(items, activePath);
+
   return (
     <ul className={listClass[layout]}>
       {items.map((item) => (
@@ -70,7 +86,7 @@ export function NavLinks({
           ) : (
             <Link
               href={item.href}
-              aria-current={isActive(item.href, activePath) ? "page" : undefined}
+              aria-current={item.href === activeHref ? "page" : undefined}
               onClick={onNavigate}
               className={linkClass[layout]}
             >

@@ -1,16 +1,16 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
-import type { CategoryIndexEntry } from "@/lib/products";
-import { ActiveCategoryIndex } from "./active-category-index";
-import { CategoryIndex } from "./category-index";
+import type { NavItem } from "@/lib/navigation";
+import { ActiveNavLinks } from "./active-nav-links";
+import { NavLinks } from "./nav-links";
 
 /**
- * The phone menu. The button opens a panel that feeds down from the
- * header one printed line at a time. Escape or picking a category closes it.
+ * The phone menu, below 64rem. The button opens a panel that drops down
+ * under the header. Escape, the button again, or picking a link closes it.
  */
-export function MobileMenu({ items }: { items: CategoryIndexEntry[] }) {
+export function MobileMenu({ items }: { items: NavItem[] }) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -29,36 +29,36 @@ export function MobileMenu({ items }: { items: CategoryIndexEntry[] }) {
   const close = () => setOpen(false);
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls="mobile-menu"
         onClick={() => setOpen((value) => !value)}
-        className="overstrike -mr-2 flex h-11 min-w-16 items-center justify-end px-2 text-[0.9375rem] font-semibold tracking-[0.04em] uppercase font-stretch-semi-condensed"
+        className="icon-btn"
       >
-        {open ? "Close" : "Menu"}
+        {open ? (
+          <X aria-hidden="true" className="size-6" strokeWidth={1.75} />
+        ) : (
+          <Menu aria-hidden="true" className="size-6" strokeWidth={1.75} />
+        )}
+        <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
       </button>
 
       <nav
         id="mobile-menu"
-        aria-label="Categories"
+        aria-label="Main"
         data-open={open}
-        style={{ "--lines": items.length * 3 } as CSSProperties}
-        className="feed perforated-bottom bars-from-paper absolute inset-x-0 top-full z-10 px-5"
+        className="menu-panel absolute inset-x-0 top-full border-t border-line bg-white shadow-[0_1.25rem_2rem_-1rem_rgb(18_20_23/0.25)]"
       >
-        <Suspense
-          fallback={
-            <CategoryIndex items={items} layout="stacked" onNavigate={close} />
-          }
-        >
-          <ActiveCategoryIndex
-            items={items}
-            layout="stacked"
-            onNavigate={close}
-          />
-        </Suspense>
+        <div className="shell py-2">
+          <Suspense
+            fallback={<NavLinks items={items} layout="menu" onNavigate={close} />}
+          >
+            <ActiveNavLinks items={items} layout="menu" onNavigate={close} />
+          </Suspense>
+        </div>
       </nav>
     </div>
   );

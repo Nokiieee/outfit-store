@@ -1,59 +1,52 @@
-import Link from "next/link";
-import { getCategoryIndex, products } from "@/lib/products";
-import { CategoryIndex } from "./category-index";
-
-const headingClass =
-  "flex h-band items-center text-[0.8125rem] leading-line font-semibold tracking-[0.06em] text-ink-soft uppercase font-stretch-semi-condensed";
+import { getCategoryNav } from "@/lib/navigation";
+import { products } from "@/lib/products";
+import { NavLinks } from "./nav-links";
 
 /**
- * The end of every page. It starts below a fanfold perforation, on a new
- * page, so the green bars start over. Every block is exactly one bar
- * tall, so the content and the bars stay in step.
+ * The bottom of every page: the wordmark, the categories, and an honest
+ * note that this is a portfolio store.
  */
 export function SiteFooter() {
-  const categories = getCategoryIndex();
+  const categories = getCategoryNav();
 
   return (
-    <footer className="flex flex-1 flex-col">
-      <div className="page-break" aria-hidden="true" />
-      <div className="bars flex-1 px-5 pt-band md:px-10">
-        <div className="grid auto-rows-(--spacing-band) md:grid-flow-col md:grid-cols-12 md:grid-rows-2 md:gap-x-10">
-          <Link
-            href="/"
-            aria-label="Wearly home"
-            className="flex h-band items-center self-start text-[1.75rem] leading-none font-black tracking-[-0.01em] uppercase font-stretch-condensed md:col-span-6"
-          >
+    <footer className="bg-ink text-white">
+      <div className="shell grid gap-10 py-14 md:grid-cols-12 md:py-16">
+        <div className="md:col-span-5">
+          <p className="text-[1.375rem] leading-none font-semibold tracking-[0.32em] uppercase">
             Wearly
-          </Link>
-          <p className="flex h-band max-w-[22ch] items-center text-[1.75rem] leading-[2.25rem] font-semibold tracking-[-0.01em] font-stretch-semi-condensed text-balance md:col-span-6">
+          </p>
+          <p className="mt-5 max-w-[34ch] text-sm leading-6 text-white/70">
             Clothes printed with programmer in-jokes.
           </p>
+        </div>
 
-          <h2 id="footer-shop" className={`${headingClass} md:col-span-3`}>
+        <nav aria-labelledby="footer-shop" className="md:col-span-3">
+          <h2 id="footer-shop" className="text-sm font-semibold">
             Shop
           </h2>
-          <nav
-            aria-labelledby="footer-shop"
-            className="flex h-band flex-col justify-center md:col-span-3"
-          >
-            <CategoryIndex items={categories} layout="list" />
-          </nav>
+          <div className="mt-4">
+            <NavLinks items={categories} layout="footer" />
+          </div>
+        </nav>
 
-          <h2 className={`${headingClass} md:col-span-3`}>About this store</h2>
-          <p className="flex h-band max-w-[38ch] items-center text-[0.9375rem] leading-line text-pretty md:col-span-3">
+        <div className="md:col-span-4">
+          <h2 className="text-sm font-semibold">About this store</h2>
+          <p className="mt-4 max-w-[40ch] text-sm leading-6 text-white/70">
             Wearly is a portfolio project. Nothing here is for sale, and no
             real payments are taken.
           </p>
         </div>
+      </div>
 
-        {/* The print job's tail line, built from the real catalog. */}
-        <p className="footer-tail flex h-band flex-wrap items-center justify-between gap-x-6 font-mono text-[0.6875rem] leading-line font-medium tracking-[0.02em] text-ink-soft uppercase font-stretch-semi-condensed">
-          <span>End of job · Wearly</span>
-          <span className="tabular-nums">
-            {String(products.length).padStart(2, "0")} items ·{" "}
-            {String(categories.length).padStart(2, "0")} categories
-          </span>
-        </p>
+      <div className="border-t border-white/15">
+        <div className="shell flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6 text-xs text-white/60">
+          <p>© 2026 Wearly</p>
+          <p>
+            {products.length} {products.length === 1 ? "product" : "products"}{" "}
+            · {categories.length} categories
+          </p>
+        </div>
       </div>
     </footer>
   );

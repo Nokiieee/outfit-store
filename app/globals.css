@@ -164,9 +164,23 @@
       visibility 0s;
   }
 
+  /* The shop's drop-down panels. They're only in the page while open,
+     so they fade and slide in from @starting-style. */
+  .pop-panel {
+    transition:
+      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      translate 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.375rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .btn svg,
     .menu-panel,
+    .pop-panel,
     .menu-panel[data-open="true"] {
       transition: none;
       translate: none;

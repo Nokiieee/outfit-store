@@ -27,7 +27,7 @@ export function HomeHero({ back, front }: HomeHeroProps) {
             Wear the inside joke.
           </h1>
           <p className="mt-6 max-w-[34ch] text-base leading-7 text-ink-soft md:text-lg md:leading-8">
-            Shirts printed with programmer in-jokes. Your team will get it.
+            Clothes printed with programmer in-jokes. Your team will get it.
             Everyone else will ask.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">

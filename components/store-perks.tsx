@@ -11,7 +11,7 @@ const perks = [
   {
     icon: Shirt,
     title: "Printed in-jokes",
-    text: "A programmer joke on every piece",
+    text: "Made for people who write code",
   },
   {
     icon: Code,

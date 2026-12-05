@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ShopBanner } from "@/components/shop-banner";
 import { ShopResults, ShopResultsSkeleton } from "@/components/shop-results";
-import { products } from "@/lib/products";
+import { getProduct, products } from "@/lib/products";
 import { parseShopQuery } from "@/lib/shop";
 
 export const metadata: Metadata = {
@@ -20,7 +20,12 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
       <ShopBanner
         title="Shop"
         crumbs={[{ name: "Home", href: "/" }, { name: "Shop" }]}
-        products={products.slice(0, 2)}
+        // A dark hoodie in front of the white tee: one from each of two
+        // categories, so the banner shows the range.
+        products={[
+          getProduct("fully-responsive-hoodie"),
+          getProduct("its-a-feature-tee"),
+        ]}
       />
       <div className="shell pt-8 pb-20 md:pt-10 md:pb-28">
         <Suspense fallback={<ShopResultsSkeleton />}>

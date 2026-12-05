@@ -1,6 +1,7 @@
 // The whole catalog lives here. To add a product, put its photo and a
 // cut-out copy (background removed) in public/products/<category>/ and
-// add one entry to `products` below.
+// add one entry to `products` below. Newest first: the top of the list is
+// what the home page shows as new arrivals, and the shop's "Featured" order.
 // Sizes and stock aren't decided yet, so they aren't fields yet.
 
 export type CategorySlug = "t-shirts" | "hoodies" | "caps";
@@ -14,9 +15,10 @@ export type Product = {
   slug: string;
   name: string;
   category: CategorySlug;
-  /** The joke printed on the garment, as it reads on the print. */
+  /** What's printed on it: the joke as it reads, or the logo. */
   print: string;
-  /** Price in US cents, the way Stripe counts money: 2800 is $28.00. */
+  /** Price in US cents, the way Stripe counts money: 2800 is $28.00.
+   *  Tees are $28, hoodies $48, caps $24. */
   price: number;
   color: string;
   /** The color as CSS, for the little color dot on product cards. */
@@ -35,6 +37,61 @@ export const categories: Category[] = [
 ];
 
 export const products: Product[] = [
+  {
+    slug: "fully-responsive-hoodie",
+    name: "Fully Responsive Hoodie",
+    category: "hoodies",
+    print: "Fully responsive",
+    price: 4800,
+    color: "Black",
+    swatch: "#1a1a1a",
+    image: "/products/hoodies/black-hoodie-fully-responsive.png",
+    cutout: "/products/hoodies/black-hoodie-fully-responsive-cutout.png",
+  },
+  {
+    slug: "git-push-hoodie",
+    name: "Git Push Hoodie",
+    category: "hoodies",
+    print: "Git push",
+    price: 4800,
+    color: "Black",
+    swatch: "#1a1a1a",
+    image: "/products/hoodies/black-hoodie-git-push.png",
+    cutout: "/products/hoodies/black-hoodie-git-push-cutout.png",
+  },
+  {
+    slug: "html5-cap",
+    name: "HTML5 Cap",
+    category: "caps",
+    print: "HTML5 logo",
+    price: 2400,
+    color: "Black",
+    swatch: "#1a1a1a",
+    image: "/products/caps/html-cap.png",
+    cutout: "/products/caps/html-cap-cutout.png",
+  },
+  {
+    slug: "javascript-cap",
+    name: "JavaScript Cap",
+    category: "caps",
+    print: "JS logo",
+    price: 2400,
+    color: "Black",
+    swatch: "#1a1a1a",
+    image: "/products/caps/js-cap.png",
+    cutout: "/products/caps/js-cap-cutout.png",
+  },
+  {
+    slug: "python-cap",
+    name: "Python Cap",
+    category: "caps",
+    print: "Python logo",
+    price: 2400,
+    color: "Black",
+    swatch: "#1a1a1a",
+    image: "/products/caps/python-cap.png",
+    cutout: "/products/caps/python-cap-cutout.png",
+  },
   {
     slug: "hello-world-tee",
     name: "Hello World Tee",

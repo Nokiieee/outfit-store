@@ -20,8 +20,28 @@ type ShopBannerProps = {
  * left, and shirts on the right, big enough to be cut off by the bottom
  * and the right edge of the page.
  */
+// Where the cut-outs sit. Clothes are big and cut off by the edges, like
+// Guza's sweaters. Caps are wide and short: cut off, they stop looking like
+// caps, so they're shown smaller and whole.
+const placements = {
+  clothes: {
+    back: "top-[18%] left-0 w-[50%] -rotate-6 md:top-[16%] md:left-[2%] md:w-[52%]",
+    front:
+      "top-[8%] right-[-4%] w-[54%] rotate-3 md:top-[6%] md:right-[-12%] md:w-[58%]",
+    solo: "top-[10%] left-[18%] w-[62%] rotate-3",
+  },
+  caps: {
+    back: "top-1/2 left-[6%] w-[44%] -translate-y-[56%] -rotate-6 md:left-[10%] md:w-[40%] lg:w-[36%]",
+    front:
+      "top-1/2 left-[42%] w-[46%] -translate-y-[44%] rotate-3 md:w-[42%] lg:w-[38%]",
+    solo: "top-1/2 left-[24%] w-[50%] -translate-y-1/2 rotate-3 lg:w-[40%]",
+  },
+};
+
 export function ShopBanner({ title, crumbs, products }: ShopBannerProps) {
   const [front, back] = products;
+  const place =
+    front?.category === "caps" ? placements.caps : placements.clothes;
 
   return (
     <section aria-labelledby="shop-title" className="overflow-hidden bg-mist">
@@ -67,19 +87,12 @@ export function ShopBanner({ title, crumbs, products }: ShopBannerProps) {
             className="relative h-44 sm:h-56 md:col-span-7 md:h-auto lg:col-span-8"
           >
             {back ? (
-              <Cutout
-                product={back}
-                className="top-[18%] left-0 w-[50%] -rotate-6 md:top-[16%] md:left-[2%] md:w-[52%]"
-              />
+              <Cutout product={back} className={place.back} />
             ) : null}
             <Cutout
               product={front}
               priority
-              className={
-                back
-                  ? "top-[8%] right-[-4%] w-[54%] rotate-3 md:top-[6%] md:right-[-12%] md:w-[58%]"
-                  : "top-[10%] left-[18%] w-[62%] rotate-3"
-              }
+              className={back ? place.front : place.solo}
             />
           </div>
         ) : null}

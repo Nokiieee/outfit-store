@@ -19,7 +19,7 @@ export function FeatureBanner({ product }: { product: Product }) {
             Not a bug. It’s a feature.
           </h2>
           <p className="mt-5 max-w-[34ch] leading-7 text-ink-soft">
-            Two jokes on file so far, with hoodies and caps on the way.
+            Tees, hoodies and caps for people who write code.
           </p>
           <Link href="/shop" className="btn btn-outline mt-8">
             Explore the collection

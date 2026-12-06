@@ -3,28 +3,31 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCategoryIndex, products } from "@/lib/products";
 
-// Every tile is this tall. On phones it's a fixed 8rem. From 640px up it's
-// 18% of the screen width (about 260px on a 1440px screen), but never under
-// 10rem or over 18rem.
-const TILE_HEIGHT = "h-32 sm:h-[clamp(10rem,18vw,18rem)]";
+// Tiles per row from 768px up, like the reference. Below that it's two.
+const COLUMNS = 4;
+
+// Every tile's size. On phones and small tablets the height is fixed
+// (8rem, then 10rem). From 768px up the tile has the reference's shape,
+// a little wider than tall (8:7), but never taller than 20rem.
+const TILE_SIZE = "h-32 sm:h-40 md:h-auto md:aspect-[8/7] md:max-h-80";
 
 // Inside spacing and name size, smaller on phones where tiles are narrow.
 const TILE_PADDING = "p-3 sm:p-4 md:p-5";
 const NAME_SIZE = "text-[0.9375rem] sm:text-lg md:text-xl";
 
 /**
- * One tile per category, right under the hero, reaching almost to the
- * screen edges. Every tile is the same width:
- * - on phones, two per row; an odd last tile stays the same width;
- * - from 640px up, the grid fits as many equal columns as there's room
- *   for, each at least 13rem wide. On a wide screen every category shares
- *   one row, and a new category makes room for itself.
+ * The category tiles right under the hero, reaching almost to the screen
+ * edges: four per row from 768px up, two per row below that. All tiles are
+ * the same width, and a tile alone on the last row keeps that width.
  *
  * A category with products shows its first product and links to the
  * category page. An empty one says "Coming soon" and isn't a link.
+ * While there are fewer categories than columns, a black "Shop all" tile
+ * fills the row. With a 4th category it goes away by itself.
  */
 export function CategoryTiles() {
   const categories = getCategoryIndex();
+  const showShopAll = categories.length < COLUMNS;
 
   return (
     <section
@@ -35,7 +38,7 @@ export function CategoryTiles() {
       <h2 id="categories-title" className="sr-only">
         Shop by category
       </h2>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] sm:gap-4 md:gap-5">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-5">
         {categories.map((category) => {
           const cover = products.find((p) => p.category === category.slug);
 
@@ -44,7 +47,7 @@ export function CategoryTiles() {
               {category.count > 0 && cover ? (
                 <Link
                   href={category.href}
-                  className={`group relative flex overflow-hidden rounded-lg bg-brand ${TILE_PADDING} ${TILE_HEIGHT}`}
+                  className={`group relative flex overflow-hidden rounded-lg bg-brand ${TILE_PADDING} ${TILE_SIZE}`}
                 >
                   {/* Sized by the tile's height, so it fits whether the
                       tile is square or wide. It grows in steps as tiles
@@ -54,20 +57,15 @@ export function CategoryTiles() {
                       src={cover.cutout}
                       alt=""
                       fill
-                      sizes="(min-width: 100rem) 17rem, (min-width: 64rem) 17vw, (min-width: 40rem) 9rem, 6rem"
+                      sizes="(min-width: 100rem) 19rem, (min-width: 64rem) 19vw, (min-width: 48rem) 16vw, (min-width: 40rem) 9rem, 6rem"
                       className="object-contain"
                     />
                   </div>
-                  <span className="relative mt-auto flex w-full items-center justify-between gap-2 sm:gap-4">
-                    <span className={`font-semibold ${NAME_SIZE}`}>
-                      {category.name}
-                    </span>
-                    <ArrowRight aria-hidden="true" className="size-4 shrink-0 sm:size-5" />
-                  </span>
+                  <TileLabel name={category.name} />
                 </Link>
               ) : (
                 <div
-                  className={`flex flex-col justify-between rounded-lg bg-tile ${TILE_PADDING} ${TILE_HEIGHT}`}
+                  className={`flex flex-col justify-between rounded-lg bg-tile ${TILE_PADDING} ${TILE_SIZE}`}
                 >
                   <span className="self-start rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink-soft">
                     Coming soon
@@ -80,7 +78,35 @@ export function CategoryTiles() {
             </li>
           );
         })}
+
+        {showShopAll && (
+          <li>
+            <Link
+              href="/shop"
+              className={`group flex rounded-lg bg-ink text-white ${TILE_PADDING} ${TILE_SIZE}`}
+            >
+              <TileLabel name="Shop all" srSuffix=" products" />
+            </Link>
+          </li>
+        )}
       </ul>
     </section>
+  );
+}
+
+/** The name at the bottom left and the arrow at the bottom right. The
+ *  arrow nudges right when the tile is hovered. */
+function TileLabel({ name, srSuffix }: { name: string; srSuffix?: string }) {
+  return (
+    <span className="relative mt-auto flex w-full items-center justify-between gap-2 sm:gap-4">
+      <span className={`font-semibold ${NAME_SIZE}`}>
+        {name}
+        {srSuffix && <span className="sr-only">{srSuffix}</span>}
+      </span>
+      <ArrowRight
+        aria-hidden="true"
+        className="size-4 shrink-0 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:translate-x-1 sm:size-5"
+      />
+    </span>
   );
 }

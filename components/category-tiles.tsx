@@ -6,12 +6,21 @@ import { getCategoryIndex, products } from "@/lib/products";
 // Tiles per row from 768px up, like the reference. Below that it's two.
 const COLUMNS = 4;
 
-// Every tile's size. On phones and small tablets the height is fixed
-// (6.4rem, then 8rem). From 768px up the tile keeps one shape, 40:21
-// (almost twice as wide as tall), so it fills its column and grows with
-// the screen. There's no height cap on purpose: a cap would shrink the
-// width too and leave gaps between the tiles on wide screens.
-const TILE_SIZE = "h-[6.4rem] sm:h-32 md:h-auto md:aspect-[40/21]";
+// Every tile's size. While the tiles are in two rows (below 768px) the
+// height is fixed: 6.4rem on phones, 8rem from 640px.
+//
+// In one row (768px up) the height follows the tile's width, so tiles grow
+// on wide screens and never leave gaps, but it never drops below 9.85rem
+// (about 158px, the height at a 1301px-wide screen):
+//   height = max(9.85rem, tile width × 21/40)
+//   tile width = (row width − 3 gaps of 1.25rem) ÷ 4
+// `100cqw` is the row's width (the list is a size "container", see
+// `@container` below), so × 21/40 ÷ 4 becomes × 0.13125.
+// It's a formula instead of `aspect-ratio` + `min-height` on purpose: with
+// aspect-ratio, the browser turns a minimum height into a minimum width,
+// which would push tiles out of their columns on narrower screens.
+const TILE_SIZE =
+  "h-[6.4rem] sm:h-32 md:h-[max(9.85rem,calc((100cqw_-_3.75rem)*0.13125))]";
 
 // Inside spacing and name size, smaller where tiles are narrow or short.
 const TILE_PADDING = "p-3 sm:p-4 lg:p-5";
@@ -40,7 +49,7 @@ export function CategoryTiles() {
       <h2 id="categories-title" className="sr-only">
         Shop by category
       </h2>
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-5">
+      <ul className="@container grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-5">
         {categories.map((category) => {
           const cover = products.find((p) => p.category === category.slug);
 
@@ -61,7 +70,7 @@ export function CategoryTiles() {
                       src={cover.cutout}
                       alt=""
                       fill
-                      sizes="(min-width: 64rem) 13vw, (min-width: 40rem) 6rem, 5rem"
+                      sizes="(min-width: 64rem) 13vw, (min-width: 48rem) 8rem, (min-width: 40rem) 6rem, 5rem"
                       className="object-contain"
                     />
                   </div>

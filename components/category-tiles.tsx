@@ -7,13 +7,15 @@ import { getCategoryIndex, products } from "@/lib/products";
 const COLUMNS = 4;
 
 // Every tile's size. On phones and small tablets the height is fixed
-// (8rem, then 10rem). From 768px up the tile has the reference's shape,
-// a little wider than tall (8:7), but never taller than 20rem.
-const TILE_SIZE = "h-32 sm:h-40 md:h-auto md:aspect-[8/7] md:max-h-80";
+// (6.4rem, then 8rem). From 768px up the tile keeps one shape, 40:21
+// (almost twice as wide as tall), so it fills its column and grows with
+// the screen. There's no height cap on purpose: a cap would shrink the
+// width too and leave gaps between the tiles on wide screens.
+const TILE_SIZE = "h-[6.4rem] sm:h-32 md:h-auto md:aspect-[40/21]";
 
-// Inside spacing and name size, smaller on phones where tiles are narrow.
-const TILE_PADDING = "p-3 sm:p-4 md:p-5";
-const NAME_SIZE = "text-[0.9375rem] sm:text-lg md:text-xl";
+// Inside spacing and name size, smaller where tiles are narrow or short.
+const TILE_PADDING = "p-3 sm:p-4 lg:p-5";
+const NAME_SIZE = "text-[0.9375rem] sm:text-lg lg:text-xl";
 
 /**
  * The category tiles right under the hero, reaching almost to the screen
@@ -49,15 +51,17 @@ export function CategoryTiles() {
                   href={category.href}
                   className={`group relative flex overflow-hidden rounded-lg bg-brand ${TILE_PADDING} ${TILE_SIZE}`}
                 >
-                  {/* Sized by the tile's height, so it fits whether the
-                      tile is square or wide. It grows in steps as tiles
-                      get bigger, and stays clear of the name. */}
-                  <div className="lifted absolute -top-[6%] -right-[3%] aspect-[1.08] h-[62%] rotate-6 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 sm:h-[72%] lg:-top-[8%] lg:h-[85%]">
+                  {/* Top and bottom are pinned: the picture runs from just
+                      above the tile's top edge down to just above the name
+                      row (`bottom-*` = that row's height). Its width follows
+                      from its shape. So however short the tile gets, the
+                      picture never covers the name or the arrow. */}
+                  <div className="lifted absolute -top-[6%] -right-[3%] bottom-10 aspect-[1.08] rotate-6 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 sm:bottom-12 lg:-top-[8%] lg:bottom-13">
                     <Image
                       src={cover.cutout}
                       alt=""
                       fill
-                      sizes="(min-width: 100rem) 19rem, (min-width: 64rem) 19vw, (min-width: 48rem) 16vw, (min-width: 40rem) 9rem, 6rem"
+                      sizes="(min-width: 64rem) 13vw, (min-width: 40rem) 6rem, 5rem"
                       className="object-contain"
                     />
                   </div>

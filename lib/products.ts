@@ -2,7 +2,8 @@
 // cut-out copy (background removed) in public/products/<category>/ and
 // add one entry to `products` below. Newest first: the top of the list is
 // what the home page shows as new arrivals, and the shop's "Featured" order.
-// Sizes and stock aren't decided yet, so they aren't fields yet.
+// Sizes come from the product's kind (see `kindDetails` below), and every
+// size is always available: stock isn't tracked.
 
 export type CategorySlug = "t-shirts" | "hoodies" | "caps";
 
@@ -209,6 +210,20 @@ export function findCategory(slug: string): Category | undefined {
   return categories.find((c) => c.slug === slug);
 }
 
+/** The category a product belongs to. Every category slug is in
+ *  `categories`, so this always finds one. */
+export function getCategory(slug: CategorySlug): Category {
+  const category = findCategory(slug);
+  if (!category) throw new Error(`No category with the slug "${slug}"`);
+  return category;
+}
+
+/** Finds a product by its slug, or undefined if there's none (for
+ *  example when someone types /products/socks). */
+export function findProduct(slug: string): Product | undefined {
+  return products.find((p) => p.slug === slug);
+}
+
 /** Finds a product by its slug. Throws if it doesn't exist, so a typo
  *  fails the build instead of showing an empty spot. */
 export function getProduct(slug: string): Product {
@@ -231,6 +246,87 @@ export type CategoryIndexEntry = Category & {
   count: number;
   href: string;
 };
+
+/** What every product of one kind shares, for its product page. The
+ *  details are made up but realistic: Wearly is a portfolio project. */
+export type KindDetails = {
+  /** The sizes to pick from, smallest first. Caps have just one. */
+  sizes: string[];
+  /** One sentence about this product, built from its color and print. */
+  summary: (product: Product) => string;
+  /** Short facts for the "Details" section: fabric, build, care. */
+  details: string[];
+  /** The advice at the top of the "Size & fit" section. */
+  fit: string;
+  /** Flat garment measurements in cm for each size, in the same order as
+   *  `sizes`. Left out for one-size products. */
+  measurements?: { chest: number; length: number }[];
+};
+
+const CLOTHING_SIZES = ["S", "M", "L", "XL", "XXL"];
+
+export const kindDetails: Record<CategorySlug, KindDetails> = {
+  "t-shirts": {
+    sizes: CLOTHING_SIZES,
+    summary: (p) =>
+      `A ${p.color.toLowerCase()} tee with “${p.print}” printed on the chest.`,
+    details: [
+      "Heavyweight 100% cotton, 220 gsm",
+      "Relaxed fit with dropped shoulders",
+      "Screen-printed, so the print doesn’t crack",
+      "Machine wash cold, inside out",
+    ],
+    fit: "Relaxed and a little boxy. Take your usual size, or one size up for a looser look.",
+    measurements: [
+      { chest: 52, length: 70 },
+      { chest: 55, length: 72 },
+      { chest: 58, length: 74 },
+      { chest: 61, length: 76 },
+      { chest: 64, length: 78 },
+    ],
+  },
+  hoodies: {
+    sizes: CLOTHING_SIZES,
+    summary: (p) =>
+      `A ${p.color.toLowerCase()} hoodie with “${p.print}” printed on the chest.`,
+    details: [
+      "Brushed cotton-blend fleece, 380 gsm",
+      "Drawstring hood and a front pocket",
+      "Screen-printed, so the print doesn’t crack",
+      "Machine wash cold, inside out",
+    ],
+    fit: "Roomy, with space to layer underneath. Take your usual size.",
+    measurements: [
+      { chest: 58, length: 68 },
+      { chest: 61, length: 70 },
+      { chest: 64, length: 72 },
+      { chest: 67, length: 74 },
+      { chest: 70, length: 76 },
+    ],
+  },
+  caps: {
+    sizes: ["One size"],
+    summary: (p) =>
+      `A ${p.color.toLowerCase()} cap with the ${p.print} on the front.`,
+    details: [
+      "Washed cotton twill",
+      "Six panels with a curved brim",
+      "Embroidered logo",
+      "Spot clean only",
+    ],
+    fit: "One size fits most. The strap at the back adjusts to fit heads from 54 to 60 cm around.",
+  },
+};
+
+/** Products to suggest under a product: others of the same kind first,
+ *  then other kinds, newest first, `count` in all. */
+export function getRelatedProducts(product: Product, count = 4): Product[] {
+  const others = products.filter((p) => p.slug !== product.slug);
+  return [
+    ...others.filter((p) => p.category === product.category),
+    ...others.filter((p) => p.category !== product.category),
+  ].slice(0, count);
+}
 
 /** Every category with how many products it has, for menus and indexes. */
 export function getCategoryIndex(): CategoryIndexEntry[] {

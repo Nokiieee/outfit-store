@@ -1,9 +1,6 @@
-import { ChevronRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import type { Product } from "@/lib/products";
-
-export type Crumb = { name: string; href?: string };
+import { Breadcrumb, type Crumb } from "./breadcrumb";
 
 type ShopBannerProps = {
   title: string;
@@ -55,29 +52,7 @@ export function ShopBanner({ title, crumbs, products }: ShopBannerProps) {
           >
             {title}
           </h1>
-          <nav aria-label="Breadcrumb" className="mt-4">
-            <ol className="flex flex-wrap items-center gap-1.5 text-sm">
-              {crumbs.map((crumb, i) => (
-                <li key={crumb.name} className="flex items-center gap-1.5">
-                  {i > 0 ? (
-                    <ChevronRight
-                      aria-hidden="true"
-                      className="size-3.5 text-ink-soft"
-                    />
-                  ) : null}
-                  {crumb.href ? (
-                    <Link href={crumb.href} className="hover:underline">
-                      {crumb.name}
-                    </Link>
-                  ) : (
-                    <span aria-current="page" className="text-ink-soft">
-                      {crumb.name}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </nav>
+          <Breadcrumb crumbs={crumbs} className="mt-4" />
         </div>
 
         {/* Decorative: the same shirts are listed, with names, below. */}

@@ -39,7 +39,7 @@ export type Product = {
 export const categories: Category[] = [
   { slug: "t-shirts", name: "T-shirts", image: "/categories/t-shirts.webp" },
   { slug: "hoodies", name: "Hoodies", image: "/categories/hoodies.webp" },
-  { slug: "caps", name: "Caps" },
+  { slug: "caps", name: "Caps", image: "/categories/caps.webp" },
 ];
 
 export const products: Product[] = [

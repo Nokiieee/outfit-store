@@ -9,6 +9,12 @@ export type CategorySlug = "t-shirts" | "hoodies" | "caps";
 export type Category = {
   slug: CategorySlug;
   name: string;
+  /** Optional photo for the category's tile on the home page. Path inside
+   *  /public, starting with a slash. Make it 1600×840 (the desktop tile's
+   *  shape) and keep the product inside the middle 860×580, because
+   *  smaller screens crop the edges. Without a photo, the tile shows the
+   *  category's first product cut out on blue. */
+  image?: string;
 };
 
 export type Product = {
@@ -31,9 +37,9 @@ export type Product = {
 };
 
 export const categories: Category[] = [
-  { slug: "t-shirts", name: "T-shirts" },
-  { slug: "hoodies", name: "Hoodies" },
-  { slug: "caps", name: "Caps" },
+  { slug: "t-shirts", name: "T-shirts", image: "/categories/t-shirts.webp" },
+  { slug: "hoodies", name: "Hoodies", image: "/categories/hoodies.webp" },
+  { slug: "caps", name: "Caps", image: "/categories/caps.webp" },
 ];
 
 export const products: Product[] = [

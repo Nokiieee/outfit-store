@@ -26,15 +26,21 @@ const TILE_SIZE =
 const TILE_PADDING = "p-3 sm:p-4 lg:p-5";
 const NAME_SIZE = "text-[0.9375rem] sm:text-lg lg:text-xl";
 
+// The photo on the "Shop all" tile: a mix of tees, hoodies and caps.
+const SHOP_ALL_IMAGE = "/categories/shop-all.webp";
+
 /**
  * The category tiles right under the hero, reaching almost to the screen
  * edges: four per row from 768px up, two per row below that. All tiles are
  * the same width, and a tile alone on the last row keeps that width.
  *
- * A category with products shows its first product and links to the
- * category page. An empty one says "Coming soon" and isn't a link.
- * While there are fewer categories than columns, a black "Shop all" tile
- * fills the row. With a 4th category it goes away by itself.
+ * A category with products links to the category page. If it has its own
+ * photo (`image` in lib/products.ts), the photo fills the tile and the
+ * name is white. If not, the tile is blue with its first product cut out.
+ * An empty category says "Coming soon" and isn't a link.
+ * While there are fewer categories than columns, a "Shop all" tile with a
+ * photo of every kind of product fills the row. With a 4th category it
+ * goes away by itself.
  */
 export function CategoryTiles() {
   const categories = getCategoryIndex();
@@ -58,22 +64,28 @@ export function CategoryTiles() {
               {category.count > 0 && cover ? (
                 <Link
                   href={category.href}
-                  className={`group relative flex overflow-hidden rounded-lg bg-brand ${TILE_PADDING} ${TILE_SIZE}`}
+                  // A photo tile is dark underneath, so the white name is
+                  // readable even before the photo has loaded.
+                  className={`group relative flex overflow-hidden rounded-lg ${category.image ? "bg-ink text-white" : "bg-brand"} ${TILE_PADDING} ${TILE_SIZE}`}
                 >
-                  {/* Top and bottom are pinned: the picture runs from just
-                      above the tile's top edge down to just above the name
-                      row (`bottom-*` = that row's height). Its width follows
-                      from its shape. So however short the tile gets, the
-                      picture never covers the name or the arrow. */}
-                  <div className="lifted absolute -top-[6%] -right-[3%] bottom-10 aspect-[1.08] rotate-6 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 sm:bottom-12 lg:-top-[8%] lg:bottom-13">
-                    <Image
-                      src={cover.cutout}
-                      alt=""
-                      fill
-                      sizes="(min-width: 64rem) 13vw, (min-width: 48rem) 8rem, (min-width: 40rem) 6rem, 5rem"
-                      className="object-contain"
-                    />
-                  </div>
+                  {category.image ? (
+                    <TilePhoto src={category.image} />
+                  ) : (
+                    // Top and bottom are pinned: the cut-out runs from just
+                    // above the tile's top edge down to just above the name
+                    // row (`bottom-*` = that row's height). Its width
+                    // follows from its shape. So however short the tile
+                    // gets, it never covers the name or the arrow.
+                    <div className="lifted absolute -top-[6%] -right-[3%] bottom-10 aspect-[1.08] rotate-6 motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105 sm:bottom-12 lg:-top-[8%] lg:bottom-13">
+                      <Image
+                        src={cover.cutout}
+                        alt=""
+                        fill
+                        sizes="(min-width: 64rem) 13vw, (min-width: 48rem) 8rem, (min-width: 40rem) 6rem, 5rem"
+                        className="object-contain"
+                      />
+                    </div>
+                  )}
                   <TileLabel name={category.name} />
                 </Link>
               ) : (
@@ -96,14 +108,40 @@ export function CategoryTiles() {
           <li>
             <Link
               href="/shop"
-              className={`group flex rounded-lg bg-ink text-white ${TILE_PADDING} ${TILE_SIZE}`}
+              className={`group relative flex overflow-hidden rounded-lg bg-ink text-white ${TILE_PADDING} ${TILE_SIZE}`}
             >
+              <TilePhoto src={SHOP_ALL_IMAGE} />
               <TileLabel name="Shop all" srSuffix=" products" />
             </Link>
           </li>
         )}
       </ul>
     </section>
+  );
+}
+
+/** A photo filling the whole tile, with a soft dark fade at the bottom.
+ *  The tile must be `relative` and `overflow-hidden`, with a dark
+ *  background and white text. The photo zooms in a little on hover. */
+function TilePhoto({ src }: { src: string }) {
+  return (
+    <>
+      {/* `object-cover` crops whatever doesn't fit the tile's shape,
+          evenly from both sides, so the middle always shows. */}
+      <Image
+        src={src}
+        alt=""
+        fill
+        sizes="(min-width: 48rem) 25vw, 50vw"
+        className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover:scale-105"
+      />
+      {/* The fade keeps the white name readable over light parts of the
+          photo. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-linear-to-t from-ink/60 to-transparent to-55%"
+      />
+    </>
   );
 }
 

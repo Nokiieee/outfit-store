@@ -13,6 +13,9 @@
   --color-tile: #f2f5fa;
   /* Borders and dividers. */
   --color-line: #d9dee7;
+  /* Form mistakes: the message under a field and the field's border.
+     6.5:1 on white. */
+  --color-danger: #b42318;
 }
 
 @theme inline {

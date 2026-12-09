@@ -1,9 +1,14 @@
-import { Search, ShoppingBag, User } from "lucide-react";
+import { Search, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getMainNav } from "@/lib/navigation";
 import { ActiveNavLinks } from "./active-nav-links";
 import { ComingSoonButton } from "./coming-soon-button";
+import {
+  HeaderAccount,
+  HeaderAccountFallback,
+  MenuAccountRows,
+} from "./header-account";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks } from "./nav-links";
 
@@ -43,11 +48,12 @@ export function SiteHeader() {
 
         <div className="-mr-2.5 flex items-center justify-self-end">
           <ComingSoonButton label="Search" icon={Search} />
-          <ComingSoonButton
-            label="Account"
-            icon={User}
-            className="max-sm:hidden"
-          />
+          {/* Phones show the account in the menu instead. */}
+          <div className="max-sm:hidden">
+            <Suspense fallback={<HeaderAccountFallback />}>
+              <HeaderAccount />
+            </Suspense>
+          </div>
           <Link href="/cart" className="icon-btn relative">
             <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.75} />
             {cartCount > 0 && (
@@ -60,7 +66,14 @@ export function SiteHeader() {
             )}
             <span className="sr-only">{`Cart, ${cartCount} items`}</span>
           </Link>
-          <MobileMenu items={nav} />
+          <MobileMenu
+            items={nav}
+            account={
+              <Suspense fallback={null}>
+                <MenuAccountRows />
+              </Suspense>
+            }
+          />
         </div>
       </div>
     </header>

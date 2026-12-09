@@ -2,7 +2,6 @@
 
 import { Check } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { startTransition, useActionState, type ReactNode } from "react";
 import { addToCart, type AddToCartState } from "@/app/(store)/cart/actions";
 import { SizePicker } from "./size-picker";
@@ -17,32 +16,10 @@ type AddToCartFormProps = {
 const idle: AddToCartState = { status: "idle" };
 
 /**
- * The product page's form, with the size picked from the address when
- * there is one: coming back from sign-in lands on
- * /products/ctrl-z-hoodie?size=M, so M is picked already.
- *
- * Reading the address only works once a real visitor asks for the page,
- * so this sits inside <Suspense>, with <AddToCartForm> (no size picked)
- * as the fallback that's built ahead of time.
- */
-export function AddToCartFromAddress(props: AddToCartFormProps) {
-  const fromAddress = useSearchParams().get("size");
-  const size =
-    fromAddress && props.sizes.includes(fromAddress) ? fromAddress : undefined;
-  // A new size in the address starts a fresh form with it picked.
-  return <AddToCartForm key={size ?? ""} {...props} initialSize={size} />;
-}
-
-/**
  * The sizes, "Add to cart", and the message under it. The server action
  * checks the size and sign-in again. Signed out, it goes to sign in first.
  */
-export function AddToCartForm({
-  slug,
-  sizes,
-  aside,
-  initialSize,
-}: AddToCartFormProps & { initialSize?: string }) {
+export function AddToCartForm({ slug, sizes, aside }: AddToCartFormProps) {
   const [state, formAction, pending] = useActionState(addToCart, idle);
 
   return (
@@ -65,7 +42,7 @@ export function AddToCartForm({
       {/* One size only (caps): it's picked already. */}
       <SizePicker
         sizes={sizes}
-        defaultSize={initialSize ?? (sizes.length === 1 ? sizes[0] : undefined)}
+        defaultSize={sizes.length === 1 ? sizes[0] : undefined}
       />
 
       <div className="mt-8 flex gap-3">

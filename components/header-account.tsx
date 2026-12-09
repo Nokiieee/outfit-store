@@ -1,6 +1,7 @@
 import { User } from "lucide-react";
+import Link from "next/link";
 import { getUser } from "@/lib/auth";
-import { AccountMenu, MenuAccount, SignInLink, type AccountUser } from "./account-menu";
+import { AccountMenu, MenuAccount, type AccountUser } from "./account-menu";
 
 // Who's signed in is only known when a page is asked for, so these sit
 // inside <Suspense> in the header: the rest of the header (and the page)
@@ -12,10 +13,10 @@ export async function HeaderAccount() {
   const user = await getUser();
   if (!user) {
     return (
-      <SignInLink className="icon-btn">
+      <Link href="/sign-in" className="icon-btn">
         <User aria-hidden="true" className="size-5" strokeWidth={1.75} />
         <span className="sr-only">Sign in</span>
-      </SignInLink>
+      </Link>
     );
   }
   return <AccountMenu user={forBrowser(user)} />;

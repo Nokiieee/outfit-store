@@ -7,7 +7,6 @@ import { Suspense } from "react";
 import { QuantityStepper, RemoveButton } from "@/components/cart-line-controls";
 import { ShopBanner } from "@/components/shop-banner";
 import { getCart, MAX_QUANTITY, type CartLine } from "@/lib/cart";
-import { signInPath } from "@/lib/next-path";
 import { formatPrice } from "@/lib/products";
 
 export const metadata: Metadata = { title: "Cart" };
@@ -36,7 +35,7 @@ async function CartContents() {
   const cart = await getCart();
   // proxy.ts already sends signed-out visitors to sign in. This is the
   // real check, in case the proxy is ever skipped.
-  if (!cart) redirect(signInPath("/cart"));
+  if (!cart) redirect("/sign-in");
   if (cart.error) {
     return (
       <p role="alert" className="rounded-[0.375rem] bg-danger/8 px-4 py-3 text-sm text-danger">

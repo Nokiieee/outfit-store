@@ -10,8 +10,6 @@ type AuthFormProps = {
   mode: Mode;
   /** The server action to send the form to: signIn or signUp. */
   action: (state: AuthState, formData: FormData) => Promise<AuthState>;
-  /** Where to go after it works, already checked to be a page on this site. */
-  next: string;
 };
 
 const text = {
@@ -42,21 +40,18 @@ const emptyState: AuthState = { values: { name: "", email: "" }, errors: {} };
  * `useActionState` sends the form to the server action and gives back
  * what it returned: the mistakes to show under the fields. While it waits,
  * `pending` is true and the button says "Signing in…". When it works, the
- * server action moves the shopper on to the next page by itself.
+ * server action moves the shopper on to the home page by itself.
  *
  * The browser's own checks are off (`noValidate`), so every mistake shows
  * the same way: in red under its field, from the server.
  */
-export function AuthForm({ mode, action, next }: AuthFormProps) {
+export function AuthForm({ mode, action }: AuthFormProps) {
   const [state, formAction, pending] = useActionState(action, emptyState);
   const t = text[mode];
-  const switchHref =
-    next === "/" ? t.switchPath : `${t.switchPath}?next=${encodeURIComponent(next)}`;
 
   return (
     <>
       <form action={formAction} noValidate className="mt-8 space-y-5">
-        <input type="hidden" name="next" value={next} />
         {mode === "sign-up" ? (
           <Field
             label="Name"
@@ -104,7 +99,7 @@ export function AuthForm({ mode, action, next }: AuthFormProps) {
 
       <p className="mt-6 text-center text-sm text-ink-soft">
         {t.switchQuestion}{" "}
-        <Link href={switchHref} className="font-semibold text-ink hover:underline">
+        <Link href={t.switchPath} className="font-semibold text-ink hover:underline">
           {t.switchLink}
         </Link>
       </p>
@@ -151,27 +146,6 @@ function Field({ label, name, type, autoComplete, defaultValue, hint, error }: F
           {note}
         </p>
       ) : null}
-    </div>
-  );
-}
-
-/** Pale blocks in the form's shape, shown for a moment while the page
- *  reads its address. `fields`: how many boxes the form has. */
-export function AuthFormSkeleton({ fields }: { fields: number }) {
-  return (
-    <div className="mt-8">
-      <p role="status" className="sr-only">
-        Loading form
-      </p>
-      <div aria-hidden="true" className="space-y-5">
-        {Array.from({ length: fields }, (_, i) => (
-          <div key={i}>
-            <div className="h-4 w-20 rounded-sm bg-tile" />
-            <div className="mt-2 h-12 rounded-[0.125rem] bg-tile" />
-          </div>
-        ))}
-        <div className="h-12 rounded-[0.125rem] bg-tile" />
-      </div>
     </div>
   );
 }

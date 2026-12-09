@@ -9,7 +9,6 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/auth";
 import { cartErrorMessage, clampQuantity, isSizeOf, MAX_QUANTITY } from "@/lib/cart";
-import { signInPath } from "@/lib/next-path";
 import { findProduct } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,14 +31,9 @@ export async function addToCart(
     return { status: "error", message: "Pick one of the sizes shown." };
   }
 
-  // Signed out: sign in first, then come back to this product with the
-  // same size already picked.
+  // Signed out: sign in first.
   const user = await getUser();
-  if (!user) {
-    redirect(
-      signInPath(`/products/${product.slug}?size=${encodeURIComponent(size)}`),
-    );
-  }
+  if (!user) redirect("/sign-in");
 
   const supabase = await createClient();
   const { data: existing, error: readError } = await supabase
@@ -83,7 +77,7 @@ export async function addToCart(
 /** The − and + buttons on the cart page. Each sends the new quantity. */
 export async function setQuantity(formData: FormData) {
   const user = await getUser();
-  if (!user) redirect(signInPath("/cart"));
+  if (!user) redirect("/sign-in");
 
   const { product, size } = readLine(formData);
   const wanted = Number(formData.get("quantity"));
@@ -104,7 +98,7 @@ export async function setQuantity(formData: FormData) {
 /** The Remove button on the cart page. */
 export async function removeFromCart(formData: FormData) {
   const user = await getUser();
-  if (!user) redirect(signInPath("/cart"));
+  if (!user) redirect("/sign-in");
 
   const { product, size } = readLine(formData);
   if (!product) return;

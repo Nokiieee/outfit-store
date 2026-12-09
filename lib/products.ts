@@ -242,6 +242,11 @@ export function formatPrice(cents: number): string {
   return usd.format(cents / 100);
 }
 
+/** A size as shown next to a product: "Size M", or "One size" for caps. */
+export function sizeLabel(size: string): string {
+  return size === "One size" ? size : `Size ${size}`;
+}
+
 export type CategoryIndexEntry = Category & {
   count: number;
   href: string;

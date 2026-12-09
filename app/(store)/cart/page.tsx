@@ -5,9 +5,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { QuantityStepper, RemoveButton } from "@/components/cart-line-controls";
+import { CheckoutButton } from "@/components/checkout-button";
 import { ShopBanner } from "@/components/shop-banner";
 import { getCart, MAX_QUANTITY, type CartLine } from "@/lib/cart";
-import { formatPrice } from "@/lib/products";
+import { formatPrice, sizeLabel } from "@/lib/products";
 
 export const metadata: Metadata = { title: "Cart" };
 
@@ -76,21 +77,11 @@ async function CartContents() {
           </div>
         </dl>
 
-        {/* Checkout comes with the Stripe step. */}
-        <button
-          type="button"
-          aria-disabled="true"
-          title="Checkout: coming soon"
-          className="btn btn-solid mt-6 w-full cursor-default hover:bg-ink"
-        >
-          Checkout
-          <span className="rounded-full bg-white/15 px-2 py-0.5 text-[0.625rem] font-semibold tracking-[0.05em] uppercase">
-            Soon
-          </span>
-        </button>
+        <CheckoutButton />
         <p className="mt-4 text-xs leading-5 text-ink-soft">
-          Wearly is a portfolio project. Checkout will use Stripe’s test mode,
-          so no real card is ever charged.
+          Wearly is a portfolio project. Checkout uses Stripe’s test mode, so
+          no real card is ever charged. Pay with the test card 4242 4242 4242
+          4242, any future date and any 3-digit code.
         </p>
         <Link
           href="/shop"
@@ -106,10 +97,8 @@ async function CartContents() {
 function CartLineRow({ line }: { line: CartLine }) {
   const { product, size, quantity, lineTotal } = line;
   const href = `/products/${product.slug}`;
-  const oneSize = size === "One size";
-  const sizeText = oneSize ? size : `Size ${size}`;
   // For screen readers: "Ctrl+Z Hoodie, size M".
-  const label = `${product.name}, ${oneSize ? "one size" : `size ${size}`}`;
+  const label = `${product.name}, ${sizeLabel(size).toLowerCase()}`;
 
   return (
     <li className="flex gap-4 border-b border-line py-6 sm:gap-6">
@@ -139,7 +128,7 @@ function CartLineRow({ line }: { line: CartLine }) {
               </Link>
             </h3>
             <p className="mt-1 text-sm text-ink-soft">
-              {product.color} · {sizeText}
+              {product.color} · {sizeLabel(size)}
             </p>
             {quantity > 1 ? (
               <p className="mt-1 text-sm text-ink-soft">

@@ -108,3 +108,27 @@ export function cartErrorMessage(
   }
   return fallback;
 }
+
+/**
+ * Takes the lines that were just paid for out of the shopper's cart: each
+ * product in each size. Anything added in another tab while paying stays.
+ * Removing a line that's already gone does nothing, so this is safe to run
+ * twice (for example, if the confirmation page is reloaded).
+ */
+export async function removePaidLines(
+  userId: string,
+  lines: { slug: string; size: string }[],
+): Promise<void> {
+  const supabase = await createClient();
+  for (const { slug, size } of lines) {
+    const { error } = await supabase
+      .from("cart_items")
+      .delete()
+      .eq("user_id", userId)
+      .eq("product_slug", slug)
+      .eq("size", size);
+    if (error) {
+      console.error(`Emptying the cart failed: ${error.code} ${error.message}`);
+    }
+  }
+}

@@ -3,10 +3,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import {
+  AddToCartForm,
+  AddToCartFromAddress,
+} from "@/components/add-to-cart-form";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { ComingSoonButton } from "@/components/coming-soon-button";
 import { ProductGrid } from "@/components/product-grid";
-import { SizePicker } from "@/components/size-picker";
 import {
   findProduct,
   formatPrice,
@@ -56,6 +59,17 @@ async function ProductView({
   const kind = kindDetails[product.category];
   const { measurements } = kind;
   const summary = kind.summary(product);
+  const addToCart = {
+    slug: product.slug,
+    sizes: kind.sizes,
+    aside: (
+      <ComingSoonButton
+        label="Save to favorites"
+        icon={Heart}
+        className="size-12 shrink-0 border border-line"
+      />
+    ),
+  };
 
   return (
     <>
@@ -110,28 +124,12 @@ async function ProductView({
               />
             </div>
 
-            {/* The cart will read the chosen size from this form. */}
-            <form aria-label="Add to cart" className="mt-8">
-              <SizePicker sizes={kind.sizes} />
-              <div className="mt-8 flex gap-3">
-                <button
-                  type="button"
-                  aria-disabled="true"
-                  title="Add to cart: coming soon"
-                  className="btn btn-solid flex-1 cursor-default hover:bg-ink"
-                >
-                  Add to cart
-                  <span className="rounded-full bg-white/15 px-2 py-0.5 text-[0.625rem] font-semibold tracking-[0.05em] uppercase">
-                    Soon
-                  </span>
-                </button>
-                <ComingSoonButton
-                  label="Save to favorites"
-                  icon={Heart}
-                  className="size-12 shrink-0 border border-line"
-                />
-              </div>
-            </form>
+            {/* The form picks the size from the address (after sign-in),
+                which is only known when a visitor asks for the page. The
+                same form with nothing picked is built ahead of time. */}
+            <Suspense fallback={<AddToCartForm {...addToCart} />}>
+              <AddToCartFromAddress {...addToCart} />
+            </Suspense>
 
             <div className="mt-10 border-t border-line">
               <FoldOut title="Details" open>

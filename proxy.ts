@@ -1,6 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNextPath, signInPath } from "@/lib/next-path";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 type CookieToSet = {
@@ -18,12 +17,20 @@ type CookieToSet = {
  *    to render sees it, and on the response, so the browser keeps it.
  *    Pages can't save cookies themselves, which is why this happens here.
  * 2. Sends people to the right page early: signed-out visitors opening
- *    the cart go to sign in (and back to the cart after), and signed-in
- *    visitors opening the sign-in or sign-up page go on to where they
- *    were headed (or the home page).
+ *    the cart go to sign in, and signed-in visitors opening the sign-in
+ *    or sign-up page go to the home page.
  *
  * It's a shortcut, not the lock: the cart page and every cart action
  * check the sign-in again themselves.
+ *
+ * One rule to keep: a server action must never redirect() to a page that
+ * this file redirects again (like /cart while signed out). Next.js fetches
+ * an action's redirect target itself and quietly follows the second
+ * redirect, so the browser shows that page under the wrong address. A
+ * sign-in sent from there gets passed on inside Next.js, which drops its
+ * cookies, so the sign-in never reaches the browser. That's why sign-in
+ * goes to the home page and sign-out to the sign-in page: neither is
+ * redirected at that moment (app/auth/actions.ts).
  */
 export async function proxy(request: NextRequest) {
   let cookiesToSave: CookieToSet[] = [];
@@ -66,17 +73,14 @@ function redirectFor(request: NextRequest, signedIn: boolean) {
   // Only plain page visits. Form posts (like signing in) go through.
   if (request.method !== "GET") return null;
 
-  const { pathname, search, searchParams } = request.nextUrl;
+  const { pathname } = request.nextUrl;
 
   if (!signedIn && pathname === "/cart") {
-    return NextResponse.redirect(
-      new URL(signInPath(pathname + search), request.url),
-    );
+    return NextResponse.redirect(new URL("/sign-in", request.url));
   }
 
   if (signedIn && (pathname === "/sign-in" || pathname === "/sign-up")) {
-    const next = safeNextPath(searchParams.get("next"), "/");
-    return NextResponse.redirect(new URL(next, request.url));
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   return null;

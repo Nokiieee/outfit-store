@@ -3,10 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import {
-  AddToCartForm,
-  AddToCartFromAddress,
-} from "@/components/add-to-cart-form";
+import { AddToCartForm } from "@/components/add-to-cart-form";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { ComingSoonButton } from "@/components/coming-soon-button";
 import { ProductGrid } from "@/components/product-grid";
@@ -124,12 +121,7 @@ async function ProductView({
               />
             </div>
 
-            {/* The form picks the size from the address (after sign-in),
-                which is only known when a visitor asks for the page. The
-                same form with nothing picked is built ahead of time. */}
-            <Suspense fallback={<AddToCartForm {...addToCart} />}>
-              <AddToCartFromAddress {...addToCart} />
-            </Suspense>
+            <AddToCartForm {...addToCart} />
 
             <div className="mt-10 border-t border-line">
               <FoldOut title="Details" open>

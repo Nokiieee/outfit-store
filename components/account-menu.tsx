@@ -2,11 +2,9 @@
 
 import { LogOut } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { signOut } from "@/app/auth/actions";
-import { signInPath } from "@/lib/next-path";
 
 /** Only what the browser needs to show: never the account's id. */
 export type AccountUser = { name: string | null; email: string };
@@ -92,9 +90,9 @@ export function AccountMenu({ user }: { user: AccountUser }) {
 export function MenuAccount({ user }: { user: AccountUser | null }) {
   if (!user) {
     return (
-      <SignInLink className="flex h-14 items-center text-lg font-semibold">
+      <Link href="/sign-in" className="flex h-14 items-center text-lg font-semibold">
         Sign in
-      </SignInLink>
+      </Link>
     );
   }
   return (
@@ -105,22 +103,6 @@ export function MenuAccount({ user }: { user: AccountUser | null }) {
         buttonClassName="flex h-12 items-center gap-3 text-lg font-semibold"
       />
     </div>
-  );
-}
-
-/** A link to the sign-in page that comes back to this page afterwards. */
-export function SignInLink({
-  className,
-  children,
-}: {
-  className: string;
-  children: ReactNode;
-}) {
-  const pathname = usePathname();
-  return (
-    <Link href={signInPath(pathname ?? "/")} className={className}>
-      {children}
-    </Link>
   );
 }
 
@@ -140,7 +122,7 @@ function SignedInAs({ user }: { user: AccountUser }) {
   );
 }
 
-/** Signs out and comes back to this page, now signed out. */
+/** Signs out, then goes to the home page. */
 function SignOutForm({
   className,
   buttonClassName,
@@ -148,10 +130,8 @@ function SignOutForm({
   className: string;
   buttonClassName: string;
 }) {
-  const pathname = usePathname();
   return (
     <form action={signOut} className={className}>
-      <input type="hidden" name="next" value={pathname ?? "/"} />
       <SignOutButton className={buttonClassName} />
     </form>
   );

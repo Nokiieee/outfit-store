@@ -4,7 +4,6 @@
 // the email and password here, and Supabase saves the sign-in in cookies.
 
 import { redirect } from "next/navigation";
-import { safeNextPath } from "@/lib/next-path";
 import { createClient } from "@/lib/supabase/server";
 
 /** What a sign-in or sign-up form shows after a failed try. */
@@ -19,14 +18,19 @@ const MIN_PASSWORD_LENGTH = 8;
 const MAX_NAME_LENGTH = 80;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Where each action sends the shopper when it works. Both pages are ones
+// proxy.ts never redirects at that moment: the home page never, and the
+// sign-in page not for someone who just signed out. A redirect to a page
+// the proxy redirects again breaks signing in (see proxy.ts).
+const AFTER_SIGN_IN = "/";
+const AFTER_SIGN_OUT = "/sign-in";
+
 function readForm(formData: FormData) {
   return {
     // Spaces at the ends removed, and runs of spaces inside squeezed to one.
     name: String(formData.get("name") ?? "").trim().replace(/\s+/g, " "),
     email: String(formData.get("email") ?? "").trim(),
     password: String(formData.get("password") ?? ""),
-    // Where to go afterwards. Checked, so it can only be a page on this site.
-    next: safeNextPath(formData.get("next")),
   };
 }
 
@@ -34,7 +38,7 @@ export async function signIn(
   _previous: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
-  const { email, password, next } = readForm(formData);
+  const { email, password } = readForm(formData);
   const values = { name: "", email };
 
   const errors: AuthState["errors"] = {};
@@ -54,14 +58,14 @@ export async function signIn(
     return { values, errors: { form: message } };
   }
 
-  redirect(next);
+  redirect(AFTER_SIGN_IN);
 }
 
 export async function signUp(
   _previous: AuthState,
   formData: FormData,
 ): Promise<AuthState> {
-  const { name, email, password, next } = readForm(formData);
+  const { name, email, password } = readForm(formData);
   const values = { name, email };
 
   const errors: AuthState["errors"] = {};
@@ -113,16 +117,17 @@ export async function signUp(
     };
   }
 
-  redirect(next);
+  redirect(AFTER_SIGN_IN);
 }
 
-export async function signOut(formData: FormData) {
+export async function signOut() {
   const supabase = await createClient();
   // "local": sign out in this browser only, not on the shopper's other
-  // devices.
-  await supabase.auth.signOut({ scope: "local" });
-  // Back to the page they signed out from, now shown signed out.
-  redirect(safeNextPath(formData.get("next")));
+  // devices. Supabase clears this browser's sign-in before it even
+  // contacts its server, so the cookies are gone even if that fails.
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) console.error(`Signing out failed: ${error.code} ${error.message}`);
+  redirect(AFTER_SIGN_OUT);
 }
 
 function otherError(code: string | undefined): string {

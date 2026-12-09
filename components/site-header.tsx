@@ -1,4 +1,4 @@
-import { Search, ShoppingBag } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getMainNav } from "@/lib/navigation";
@@ -9,6 +9,7 @@ import {
   HeaderAccountFallback,
   MenuAccountRows,
 } from "./header-account";
+import { CartLink, HeaderCart } from "./header-cart";
 import { MobileMenu } from "./mobile-menu";
 import { NavLinks } from "./nav-links";
 
@@ -19,8 +20,6 @@ import { NavLinks } from "./nav-links";
  */
 export function SiteHeader() {
   const nav = getMainNav();
-  // The cart isn't built yet, so it is always empty for now.
-  const cartCount = 0;
 
   return (
     <header className="relative z-20 bg-mist">
@@ -54,18 +53,9 @@ export function SiteHeader() {
               <HeaderAccount />
             </Suspense>
           </div>
-          <Link href="/cart" className="icon-btn relative">
-            <ShoppingBag aria-hidden="true" className="size-5" strokeWidth={1.75} />
-            {cartCount > 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute top-1.5 right-1 grid size-4 place-items-center rounded-full bg-ink text-[0.625rem] font-semibold text-white"
-              >
-                {cartCount}
-              </span>
-            )}
-            <span className="sr-only">{`Cart, ${cartCount} items`}</span>
-          </Link>
+          <Suspense fallback={<CartLink count={0} />}>
+            <HeaderCart />
+          </Suspense>
           <MobileMenu
             items={nav}
             account={

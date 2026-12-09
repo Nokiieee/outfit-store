@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { safeNextPath } from "@/lib/next-path";
+import { safeNextPath, signInPath } from "@/lib/next-path";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 type CookieToSet = {
@@ -17,8 +17,13 @@ type CookieToSet = {
  *    one and saves that on both sides: on the request, so the page about
  *    to render sees it, and on the response, so the browser keeps it.
  *    Pages can't save cookies themselves, which is why this happens here.
- * 2. Sends signed-in visitors who open the sign-in or sign-up page on to
- *    where they were headed (or the home page): they don't need it.
+ * 2. Sends people to the right page early: signed-out visitors opening
+ *    the cart go to sign in (and back to the cart after), and signed-in
+ *    visitors opening the sign-in or sign-up page go on to where they
+ *    were headed (or the home page).
+ *
+ * It's a shortcut, not the lock: the cart page and every cart action
+ * check the sign-in again themselves.
  */
 export async function proxy(request: NextRequest) {
   let cookiesToSave: CookieToSet[] = [];
@@ -61,7 +66,13 @@ function redirectFor(request: NextRequest, signedIn: boolean) {
   // Only plain page visits. Form posts (like signing in) go through.
   if (request.method !== "GET") return null;
 
-  const { pathname, searchParams } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
+
+  if (!signedIn && pathname === "/cart") {
+    return NextResponse.redirect(
+      new URL(signInPath(pathname + search), request.url),
+    );
+  }
 
   if (signedIn && (pathname === "/sign-in" || pathname === "/sign-up")) {
     const next = safeNextPath(searchParams.get("next"), "/");

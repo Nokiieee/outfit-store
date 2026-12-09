@@ -1,16 +1,23 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavItem } from "@/lib/navigation";
 import { ActiveNavLinks } from "./active-nav-links";
 import { NavLinks } from "./nav-links";
+
+type MobileMenuProps = {
+  items: NavItem[];
+  /** The account rows under the links, made on the server (they need to
+   *  know who's signed in). */
+  account: ReactNode;
+};
 
 /**
  * The phone menu, below 64rem. The button opens a panel that drops down
  * under the header. Escape, the button again, or picking a link closes it.
  */
-export function MobileMenu({ items }: { items: NavItem[] }) {
+export function MobileMenu({ items, account }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -58,6 +65,19 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
           >
             <ActiveNavLinks items={items} layout="menu" onNavigate={close} />
           </Suspense>
+          {/* The header hides its account button on phones, so the
+              account lives here too. Following a link or signing out
+              closes the menu. */}
+          <div
+            className="border-t border-line"
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest("a, button[type=submit]")) {
+                close();
+              }
+            }}
+          >
+            {account}
+          </div>
         </div>
       </nav>
     </div>

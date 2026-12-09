@@ -7,7 +7,7 @@ type ComingSoonButtonProps = {
 };
 
 /**
- * An icon button for a feature that isn't built yet (search, account,
+ * An icon button for a feature that isn't built yet (search,
  * favorites). It shows where the feature will live, but does nothing.
  * Screen readers hear "coming soon", and hovering shows it as a tooltip.
  */

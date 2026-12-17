@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     template: "%s · Wearly",
   },
   description:
-    "Clothes printed with programmer in-jokes. A portfolio project: nothing is for sale and no real payments are taken.",
+    "T-shirts, hoodies and caps for people who write code. A portfolio project: nothing is for sale and no real payments are taken.",
 };
 
 // Every page shares this: the font and the page title. The frame around

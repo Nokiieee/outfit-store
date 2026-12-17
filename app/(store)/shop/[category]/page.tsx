@@ -21,7 +21,7 @@ export async function generateMetadata({
   if (!category) return {};
   return {
     title: category.name,
-    description: `Wearly ${category.name.toLowerCase()} printed with programmer in-jokes.`,
+    description: `Wearly ${category.name.toLowerCase()} for people who write code.`,
   };
 }
 

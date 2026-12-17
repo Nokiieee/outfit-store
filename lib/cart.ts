@@ -19,7 +19,7 @@ export type CartLine = {
 
 export type Cart = {
   lines: CartLine[];
-  /** How many items in all: two tees and a cap is 3. */
+  /** How many items in all: two t-shirts and a cap is 3. */
   count: number;
   /** Everything added up, in cents. */
   subtotal: number;

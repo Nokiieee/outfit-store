@@ -17,7 +17,7 @@ export function SiteFooter() {
             Wearly
           </p>
           <p className="mt-5 max-w-[34ch] text-sm leading-6 text-white/70">
-            Clothes printed with programmer in-jokes.
+            Clothes for people who write code.
           </p>
         </div>
 

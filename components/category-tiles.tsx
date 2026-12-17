@@ -26,7 +26,7 @@ const TILE_SIZE =
 const TILE_PADDING = "p-3 sm:p-4 lg:p-5";
 const NAME_SIZE = "text-[0.9375rem] sm:text-lg lg:text-xl";
 
-// The photo on the "Shop all" tile: a mix of tees, hoodies and caps.
+// The photo on the "Shop all" tile: a mix of t-shirts, hoodies and caps.
 const SHOP_ALL_IMAGE = "/categories/shop-all.webp";
 
 /**

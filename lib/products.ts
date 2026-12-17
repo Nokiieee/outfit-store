@@ -25,7 +25,7 @@ export type Product = {
   /** What's printed on it: the joke as it reads, or the logo. */
   print: string;
   /** Price in US cents, the way Stripe counts money: 2800 is $28.00.
-   *  Tees are $28, hoodies $48, caps $24. */
+   *  T-shirts are $28, hoodies $48, caps $24. */
   price: number;
   color: string;
   /** The color as CSS, for the little color dot on product cards. */
@@ -44,11 +44,11 @@ export const categories: Category[] = [
 ];
 
 export const products: Product[] = [
-  // Drop 3: a tee, a hoodie and a cap come first, so the home page's
+  // Drop 3: a t-shirt, a hoodie and a cap come first, so the home page's
   // four new arrivals show a mix of kinds and colors.
   {
     slug: "dark-mode-only-tee",
-    name: "Dark Mode Only Tee",
+    name: "Dark Mode Only T-shirt",
     category: "t-shirts",
     print: "Dark mode only",
     price: 2800,
@@ -81,7 +81,7 @@ export const products: Product[] = [
   },
   {
     slug: "commit-daily-tee",
-    name: "Commit Daily Tee",
+    name: "Commit Daily T-shirt",
     category: "t-shirts",
     print: "Commit daily",
     price: 2800,
@@ -114,7 +114,7 @@ export const products: Product[] = [
   },
   {
     slug: "localhost-tee",
-    name: "Localhost Tee",
+    name: "Localhost T-shirt",
     category: "t-shirts",
     print: "Localhost",
     price: 2800,
@@ -179,10 +179,10 @@ export const products: Product[] = [
     image: "/products/caps/python-cap.png",
     cutout: "/products/caps/python-cap-cutout.png",
   },
-  // Drop 1: the first two tees.
+  // Drop 1: the first two t-shirts.
   {
     slug: "hello-world-tee",
-    name: "Hello World Tee",
+    name: "Hello World T-shirt",
     category: "t-shirts",
     print: "Hello World",
     price: 2800,
@@ -193,7 +193,7 @@ export const products: Product[] = [
   },
   {
     slug: "its-a-feature-tee",
-    name: "It’s a Feature Tee",
+    name: "It’s a Feature T-shirt",
     category: "t-shirts",
     print: "It’s a feature",
     price: 2800,
@@ -274,7 +274,7 @@ export const kindDetails: Record<CategorySlug, KindDetails> = {
   "t-shirts": {
     sizes: CLOTHING_SIZES,
     summary: (p) =>
-      `A ${p.color.toLowerCase()} tee with “${p.print}” printed on the chest.`,
+      `A ${p.color.toLowerCase()} t-shirt with “${p.print}” printed on the chest.`,
     details: [
       "Heavyweight 100% cotton, 220 gsm",
       "Relaxed fit with dropped shoulders",

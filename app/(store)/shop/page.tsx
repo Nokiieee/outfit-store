@@ -7,7 +7,7 @@ import { parseShopQuery } from "@/lib/shop";
 
 export const metadata: Metadata = {
   title: "Shop",
-  description: "Every Wearly product: clothes printed with programmer in-jokes.",
+  description: "Every Wearly product: t-shirts, hoodies and caps for people who write code.",
 };
 
 // The banner is the same for everyone, so it's built ahead of time and
@@ -20,7 +20,7 @@ export default function ShopPage({ searchParams }: PageProps<"/shop">) {
       <ShopBanner
         title="Shop"
         crumbs={[{ name: "Home", href: "/" }, { name: "Shop" }]}
-        // A dark hoodie in front of the white tee: one from each of two
+        // A dark hoodie in front of the white t-shirt: one from each of two
         // categories, so the banner shows the range.
         products={[
           getProduct("fully-responsive-hoodie"),

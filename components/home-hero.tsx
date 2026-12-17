@@ -19,16 +19,16 @@ export function HomeHero({ back, front }: HomeHeroProps) {
     <section aria-labelledby="hero-title" className="overflow-hidden bg-mist">
       <div className="shell grid items-center lg:min-h-[40rem] lg:grid-cols-12 lg:gap-x-10">
         <div className="pt-10 pb-4 lg:col-span-5 lg:py-20">
-          <p className="eyebrow">Programmer in-jokes</p>
+          <p className="eyebrow">Made for developers</p>
           <h1
             id="hero-title"
             className="mt-5 text-[2.75rem] leading-[0.95] font-extrabold tracking-[-0.03em] text-balance uppercase sm:text-[3.5rem] lg:text-[4.25rem] xl:text-[4.75rem]"
           >
-            Wear the inside joke.
+            Wear your stack.
           </h1>
           <p className="mt-6 max-w-[34ch] text-base leading-7 text-ink-soft md:text-lg md:leading-8">
-            Clothes printed with programmer in-jokes. Your team will get it.
-            Everyone else will ask.
+            T-shirts, hoodies and caps for people who write code. Rep your
+            language, your tools, your favorite commit.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#new-arrivals" className="btn btn-solid">
